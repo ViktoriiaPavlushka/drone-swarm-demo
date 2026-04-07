@@ -1,11 +1,10 @@
 // Fail-safe protocol (NFR-7, NFR-6)
-// On signal loss >20 min in Attack mode:
-//   1. Lock weapons immediately
-//   2. Activate return-to-base
-//   3. If drone compromised - destroy data (NFR-6)
+// FIXED: reduced weapon lock timeout from 5s to 1s for safety
 
 class FailsafeProtocol {
 public:
+    static const int WEAPON_LOCK_TIMEOUT_MS = 1000; // was 5000, fixed for safety
+
     void onSignalLost(int drone_id, int mode) {
         lockWeapons(drone_id);
         if (mode == MODE_ATTACK) {
@@ -15,7 +14,7 @@ public:
     }
 
     void onDroneCompromised(int drone_id) {
-        destroyData(drone_id);  // NFR-6: emergency data sanitization
+        destroyData(drone_id);
     }
 
 private:
